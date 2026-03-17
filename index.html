@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Michelle Susan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-deep: #0f172a;
+            --bg-card: #1e293b;
+            --accent-gold: #fbbf24;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-ui: #334155;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #020617;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .resume-container {
+            display: flex;
+            width: 90vw;
+            height: 85vh;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-ui);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+        .sidebar {
+            width: 25%;
+            background-color: var(--bg-deep);
+            padding: 2.5rem;
+            border-right: 1px solid var(--border-ui);
+            display: flex;
+            flex-direction: column;
+        }
+        .profile-pic-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--border-ui);
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .profile-pic-container:hover {
+            border-color: var(--accent-gold);
+        }
+        .profile-pic-container::after {
+            content: 'Click to upload';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .profile-pic-container:hover::after {
+            opacity: 1;
+        }
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 2.5rem 2.5rem 2rem;
+            gap: 2.5rem;
+            overflow: hidden; /* No scroll */
+        }
+        .section-title {
+            color: var(--accent-gold);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-ui);
+        }
+        [contenteditable="true"] {
+            outline: none;
+            cursor: text;
+        }
+        [contenteditable="true"]:focus {
+            background: rgba(255,255,255,0.05);
+            border-radius: 4px;
+        }
+        .skill-item {
+            margin-bottom: 1.25rem;
+        }
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .skill-bar-bg {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .skill-bar-inner {
+            height: 100%;
+            background-color: var(--accent-gold);
+        }
+        .save-btn {
+            position: absolute;
+            bottom: 0.4rem; /* Lowered even more */
+            right: 2rem;
+            background: var(--accent-gold);
+            color: #000;
+            padding: 0.5rem 1.25rem; /* Smaller padding */
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.7rem; /* Smaller font */
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(251, 191, 36, 0.3);
+        }
+        textarea, input {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-family: inherit;
+            width: 100%;
+            resize: none;
+            padding: 0;
+        }
+        input::placeholder, textarea::placeholder {
+            color: rgba(248, 250, 252, 0.3);
+        }
+        input:focus, textarea:focus {
+            background: rgba(250, 204, 21, 0.1);
+            border-radius: 4px;
+        }
+        .hexagon {
+            width: 100px;
+            height: 110px;
+            background: var(--accent-yellow);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--bg-left);
+            padding: 8px;
+        }
+        h2, h3 { color: var(--accent-yellow); }
+        input:focus, textarea:focus {
+            background: rgba(255,255,255,0.4);
+            border-radius: 4px;
+        }
+        .hexagon {
+            width: 120px;
+            height: 140px;
+            background: var(--accent-green);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: white;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body class="m-0 p-0">
+
+    <!-- Login View -->
+    <div id="logged-out-view" class="fixed inset-0 flex items-center justify-center bg-[#f2ead3] z-50">
+        <div class="text-center p-8 border-[6px] border-[#2c2926] rounded-[30px] bg-white shadow-[10px_10px_0px_#2c2926]">
+            <h1 class="text-3xl font-bold mb-6">Sign In</h1>
+            <div id="g_id_onload" data-client_id="490549982109-59klmkjdko1fh0og5d1ppes2uojjtmhd.apps.googleusercontent.com" data-context="signin" data-ux_mode="popup" data-callback="handleCredentialResponse"></div>
+            <div class="g_id_signin flex justify-center" data-type="standard" data-shape="pill" data-size="large"></div>
+        </div>
+    </div>
+
+    <!-- Portfolio Dashboard -->
+    <div id="logged-in-view" class="hidden resume-container animate-fade-in">
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <input type="file" id="photo-upload" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+            <div class="profile-pic-container" onclick="document.getElementById('photo-upload').click()">
+                <img id="user-picture" src="https://ui-avatars.com/api/?name=User&background=0f172a&color=fbbf24" alt="Profile" class="w-full h-full object-cover">
+            </div>
+
+            <div class="mb-8">
+                <div id="input-name" contenteditable="true" class="text-2xl font-bold tracking-tight mb-1">Full Name</div>
+                <div id="input-profession" contenteditable="true" class="text-sm text-slate-400 font-medium tracking-wide uppercase">Creative Director</div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="section">
+                    <div class="section-title">Contact</div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-yellow-500 w-4">📧</span>
+                            <div id="input-email" contenteditable="true" class="flex-1 opacity-80">email@example.com</div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="text-yellow-500 w-4">📞</span>
+                            <div id="input-tel" contenteditable="true" class="flex-1 opacity-80">+010 0000 0000</div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="text-yellow-500 w-4 mt-1">📍</span>
+                            <div id="input-address" contenteditable="true" class="flex-1 opacity-80 leading-relaxed">Location Address</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Personal</div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-yellow-500 w-4">👤</span>
+                            <div id="input-age" contenteditable="true" class="flex-1 opacity-80">Age: 21</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="logout()" class="mt-auto pt-8 text-[10px] font-bold text-slate-500 hover:text-white transition-all uppercase tracking-widest text-left">← Disconnect Session</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="space-y-8">
+                <section>
+                    <div class="section-title" id="title-edu" contenteditable="true">Education</div>
+                    <div id="input-education" contenteditable="true" class="text-xs opacity-70 leading-relaxed whitespace-pre-line">2018 ~ Current | University Name
+2014 ~ 2017 | High School Name</div>
+                </section>
+
+                <section>
+                    <div class="section-title" id="title-exp" contenteditable="true">Experience</div>
+                    <div id="input-experience" contenteditable="true" class="text-xs opacity-70 leading-relaxed whitespace-pre-line">Role Title | Company Name
+Description of responsibilities and achievements in various positions.</div>
+                </section>
+
+                <section>
+                    <div class="section-title" id="title-act" contenteditable="true">Activities</div>
+                    <div id="input-activities" contenteditable="true" class="text-xs opacity-70 leading-relaxed whitespace-pre-line">Volunteer Work | Club Participation
+Community engagement and personal initiatives.</div>
+                </section>
+            </div>
+
+            <div class="space-y-8">
+                <section>
+                    <div class="section-title" id="title-sk" contenteditable="true">Skills</div>
+                    <div class="space-y-4" id="skills-container">
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span id="skill-1-name" contenteditable="true">Design Thinking</span>
+                                <span id="skill-1-pct" contenteditable="true" oninput="updateBarFromText('1')">90%</span>
+                            </div>
+                            <div class="skill-bar-bg" onclick="updateTextFromBar(event, '1')">
+                                <div id="skill-1-bar" class="skill-bar-inner transition-all duration-300" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span id="skill-2-name" contenteditable="true">Creative Management</span>
+                                <span id="skill-2-pct" contenteditable="true" oninput="updateBarFromText('2')">75%</span>
+                            </div>
+                            <div class="skill-bar-bg" onclick="updateTextFromBar(event, '2')">
+                                <div id="skill-2-bar" class="skill-bar-inner transition-all duration-300" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span id="skill-3-name" contenteditable="true">Digital Art</span>
+                                <span id="skill-3-pct" contenteditable="true" oninput="updateBarFromText('3')">85%</span>
+                            </div>
+                            <div class="skill-bar-bg" onclick="updateTextFromBar(event, '3')">
+                                <div id="skill-3-bar" class="skill-bar-inner transition-all duration-300" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <!-- Extra Skill 4 -->
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span id="skill-4-name" contenteditable="true">Web Development</span>
+                                <span id="skill-4-pct" contenteditable="true" oninput="updateBarFromText('4')">80%</span>
+                            </div>
+                            <div class="skill-bar-bg" onclick="updateTextFromBar(event, '4')">
+                                <div id="skill-4-bar" class="skill-bar-inner transition-all duration-300" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <!-- Extra Skill 5 -->
+                        <div class="skill-item">
+                            <div class="skill-header">
+                                <span id="skill-5-name" contenteditable="true">UI/UX Design</span>
+                                <span id="skill-5-pct" contenteditable="true" oninput="updateBarFromText('5')">95%</span>
+                            </div>
+                            <div class="skill-bar-bg" onclick="updateTextFromBar(event, '5')">
+                                <div id="skill-5-bar" class="skill-bar-inner transition-all duration-300" style="width: 95%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="section-title" id="title-cert" contenteditable="true">Certificates</div>
+                    <div id="input-certificates" contenteditable="true" class="text-xs opacity-70 leading-relaxed whitespace-pre-line">Certificate Name | Organization | 2021
+Achievement from recognized institutions.</div>
+                </section>
+
+                <section>
+                    <div class="section-title" id="title-per" contenteditable="true">Personality</div>
+                    <div class="grid grid-cols-2 gap-2 text-[10px] font-bold opacity-60">
+                        <div contenteditable="true" class="p-2 border border-slate-700 rounded-lg text-center uppercase">CREATIVE</div>
+                        <div contenteditable="true" class="p-2 border border-slate-700 rounded-lg text-center uppercase">SOCIAL</div>
+                        <div contenteditable="true" class="p-2 border border-slate-700 rounded-lg text-center uppercase">RELIABLE</div>
+                        <div contenteditable="true" class="p-2 border border-slate-700 rounded-lg text-center uppercase">ADAPTABLE</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <button onclick="saveProfile()" class="save-btn" id="save-btn">SAVE</button>
+        <div id="status-message" class="fixed bottom-8 left-1/2 -translate-x-1/2 text-xs font-bold text-yellow-500 opacity-0 transition-opacity">SAVED LOCALLY</div>
+    </div>
+
+    <script>
+        // --- Supabase Configuration ---
+        const SUPABASE_URL = 'https://vxvikosblsxkcseumfcd.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4dmlrb3NibHN4a2NzZXVtZmNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NDMwODEsImV4cCI6MjA4OTIxOTA4MX0.nTCSS8GjZJKY60sSGGKYAT0w70oOlPMTGku10DcfbCU'; 
+        
+        // Use a different name for the client to avoid shadowing the global 'supabase' object
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function handleCredentialResponse(response) {
+            try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
+                console.log("Login Successful, initializing user...");
+                await initUser({ 
+                    id: decoded.sub, 
+                    name: decoded.name, 
+                    email: decoded.email, 
+                    picture: decoded.picture 
+                });
+            } catch (error) { 
+                console.error("Login Error:", error);
+                alert("Login failed. Check console for details.");
+            }
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            const user = JSON.parse(sessionStorage.getItem('user'));
+            if (file && user) {
+                const btn = document.getElementById('save-btn');
+                btn.innerText = "UPLOADING PHOTO...";
+                
+                try {
+                    const fileExt = file.name.split('.').pop();
+                    const fileName = `${user.id}-${Math.random()}.${fileExt}`;
+                    const filePath = `profiles/${fileName}`;
+
+                    // 1. Upload to Supabase Storage (Bucket named 'avatars')
+                    const { error: uploadError } = await _supabase.storage
+                        .from('avatars')
+                        .upload(filePath, file);
+
+                    if (uploadError) throw uploadError;
+
+                    // 2. Get Public URL
+                    const { data: { publicUrl } } = _supabase.storage
+                        .from('avatars')
+                        .getPublicUrl(filePath);
+
+                    document.getElementById('user-picture').src = publicUrl;
+                    
+                    // 3. Update the database immediately with new photo URL
+                    const { error: dbError } = await _supabase
+                        .from('profiles')
+                        .upsert({ id: user.id, photo_url: publicUrl });
+
+                    if (dbError) throw dbError;
+                    
+                    btn.innerText = "SAVED!";
+                    setTimeout(() => btn.innerText = "SAVE", 2000);
+                } catch (error) {
+                    alert("Error uploading image: " + error.message);
+                    btn.innerText = "SAVE CHANGES";
+                }
+            }
+        }
+
+        async function initUser(user) {
+            document.getElementById('logged-out-view').classList.add('hidden');
+            document.getElementById('logged-in-view').classList.remove('hidden');
+            sessionStorage.setItem('user', JSON.stringify(user));
+
+            // Fetch data from Supabase
+            const { data, error } = await _supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', user.id)
+                .single();
+
+            if (data) {
+                // Restore Profile Photo
+                if (data.photo_url) document.getElementById('user-picture').src = data.photo_url;
+                else document.getElementById('user-picture').src = user.picture;
+
+                // Restore all text elements from the JSONB column 'resume_content'
+                const content = data.resume_content || {};
+                Object.keys(content).forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.innerText = content[id];
+                        // If it's a percentage field, update the bar too
+                        if (id.endsWith('-pct')) {
+                            const skillId = id.split('-')[1];
+                            updateBarFromText(skillId);
+                        }
+                    }
+                });
+            } else {
+                // New user - set defaults
+                document.getElementById('user-picture').src = user.picture;
+                document.getElementById('input-name').innerText = user.name;
+                document.getElementById('input-email').innerText = user.email;
+            }
+        }
+
+        async function saveProfile() {
+            const user = JSON.parse(sessionStorage.getItem('user'));
+            if (!user) return alert("Please log in first!");
+
+            const btn = document.getElementById('save-btn');
+            const statusMsg = document.getElementById('status-message');
+            btn.innerText = "SAVING TO CLOUD...";
+
+            // Gather all contenteditable data
+            const content = {};
+            document.querySelectorAll('[contenteditable="true"][id]').forEach(el => {
+                content[el.id] = el.innerText;
+            });
+            
+            try {
+                const { error } = await _supabase
+                    .from('profiles')
+                    .upsert({ 
+                        id: user.id, 
+                        resume_content: content,
+                        updated_at: new Date()
+                    });
+
+                if (error) throw error;
+
+                btn.innerText = "SAVE";
+                statusMsg.style.opacity = "1";
+                setTimeout(() => statusMsg.style.opacity = "0", 2000);
+            } catch (error) {
+                alert("Error saving: " + error.message);
+                btn.innerText = "SAVE";
+            }
+        }
+
+        function logout() {
+            google.accounts.id.disableAutoSelect();
+            sessionStorage.removeItem('user');
+            location.reload(); 
+        }
+
+        // --- Skill Bar Interactivity ---
+        function updateBarFromText(id) {
+            const pctText = document.getElementById(`skill-${id}-pct`).innerText;
+            const pct = parseInt(pctText) || 0;
+            const bar = document.getElementById(`skill-${id}-bar`);
+            if (bar) bar.style.width = Math.min(Math.max(pct, 0), 100) + '%';
+        }
+
+        function updateTextFromBar(event, id) {
+            const barBg = event.currentTarget;
+            const rect = barBg.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const width = rect.width;
+            const pct = Math.round((x / width) * 100);
+            
+            const pctField = document.getElementById(`skill-${id}-pct`);
+            const bar = document.getElementById(`skill-${id}-bar`);
+            
+            if (pctField) pctField.innerText = pct + '%';
+            if (bar) bar.style.width = pct + '%';
+        }
+
+        window.onload = () => {
+            const savedUser = sessionStorage.getItem('user');
+            if (savedUser) initUser(JSON.parse(savedUser));
+        }
+    </script>
+</body>
+</html>
